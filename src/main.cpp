@@ -5,13 +5,16 @@
 #include <string>
 #include <vector>
 
-int gScreenWidth = 640;
+int gScreenWidth = 480;
 int gScreenHeight = 480;
 SDL_Window *gGraphicsApplicationWindow = nullptr;
 SDL_GLContext gOpenGLContext = nullptr;
 
 GLuint gVertexArrayObject = 0;
 GLuint gVertexBufferObject = 0;
+
+GLuint gIndexBufferObject = 0;
+
 GLuint gGraphicsPipelineShaderProgram = 0;
 
 bool gQuit = false;
@@ -97,26 +100,19 @@ void GetOpenGLVersionInfo() {
 void VertexSpecification() {
   // clang-format off
     const std::vector<GLfloat> vertexData{
-        // First Triangle
+        // 0 - Vertex
         -0.5f, -0.5f, 0.0f,  // Bottom left vertex position
         1.0f, 0.0f, 0.0f,  // Bottom left vertex colour
-
+        // 1 - Vertex
         0.5f, -0.5f, 0.0f, // Bottom right vertex position
         0.6f, 0.0f, 0.8f, // Bottom right vertex colour
-
+        // 2 - Vertex
         -0.5f, 0.5f, 0.0f, // Top left vertex position
         0.486275f, 0.207843f, 0.941176f, // Top left vertex color
-
-        // Second Triangle
-        0.5f, -0.5f, 0.0f, // Bottom right vertex position
-        0.6f, 0.0f, 0.8, // Bottom right vertex colour
-        
+        // 3 - Vertex
         0.5f, 0.5f, 0.0f, // Top right vertex position
         0.0f, 1.0f, 0.75f, // Top right vertex colour
-        // 
 
-        -0.5f, 0.5f, 0.0f, // Top left vertex position
-        0.486275f, 0.207843f, 0.941176f, // Top left vertex color
     };
   // clang-format on
 
@@ -127,6 +123,12 @@ void VertexSpecification() {
   glBindBuffer(GL_ARRAY_BUFFER, gVertexBufferObject);
   glBufferData(GL_ARRAY_BUFFER, vertexData.size() * sizeof(GLfloat),
                vertexData.data(), GL_STATIC_DRAW);
+
+  const std::vector<GLuint> indexBufferData{2, 0, 1, 3, 2, 1};
+  glGenBuffers(1, &gIndexBufferObject);
+  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gIndexBufferObject);
+  glBufferData(GL_ELEMENT_ARRAY_BUFFER, indexBufferData.size() * sizeof(GLuint),
+               indexBufferData.data(), GL_STATIC_DRAW);
 
   glEnableVertexAttribArray(0);
   glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(GLfloat) * 6,
@@ -200,7 +202,7 @@ void PreDraw() {
 void Draw() {
   glBindVertexArray(gVertexArrayObject);
   glBindBuffer(GL_ARRAY_BUFFER, gVertexBufferObject);
-  glDrawArrays(GL_TRIANGLES, 0, 6);
+  glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 }
 
 void MainLoop() {
